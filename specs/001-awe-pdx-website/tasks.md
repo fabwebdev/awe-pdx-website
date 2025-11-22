@@ -94,16 +94,16 @@ Phase 10 (Polish & Deployment)
 
 ### Tasks
 
-- [ ] T001 Create new Astro project with TypeScript template
-- [ ] T002 Install Cloudflare Pages adapter: `npm install @astrojs/cloudflare`
-- [ ] T003 Install Tailwind CSS integration: `npx astro add tailwind`
-- [ ] T004 Install testing dependencies: Vitest, Playwright, axe-core in package.json
-- [ ] T005 Configure astro.config.mjs with Cloudflare adapter and output mode
-- [ ] T006 Configure tailwind.config.cjs with AWE_PDX brand colors and fonts
-- [ ] T007 Create project directory structure: src/{components,pages,styles,content,assets}, public/, tests/{unit,e2e}
-- [ ] T008 Create vitest.config.ts and playwright.config.ts for testing setup
+- [X] T001 Create new Astro project with TypeScript template
+- [X] T002 Install Cloudflare Pages adapter: `npm install @astrojs/cloudflare`
+- [X] T003 Install Tailwind CSS integration: `npx astro add tailwind`
+- [X] T004 Install testing dependencies: Vitest, Playwright, axe-core in package.json
+- [X] T005 Configure astro.config.mjs with Cloudflare adapter and output mode
+- [X] T006 Configure tailwind.config.cjs with AWE_PDX brand colors and fonts
+- [X] T007 Create project directory structure: src/{components,pages,styles,content,assets}, public/, tests/{unit,e2e}
+- [X] T008 Create vitest.config.ts and playwright.config.ts for testing setup
 
-**Completion Criteria**: All setup tasks done, project builds and runs successfully.
+**Completion Criteria**: All setup tasks done, project builds and runs successfully. ✅ **COMPLETE**
 
 ---
 
@@ -121,14 +121,14 @@ Phase 10 (Polish & Deployment)
 
 ### Tasks
 
-- [ ] T009 [P] Create BaseLayout component in src/layouts/BaseLayout.astro with HTML head, meta tags, semantic structure
-- [ ] T010 [P] Create Navbar component in src/components/navigation/Navbar.astro with links to 7 pages
-- [ ] T011 [P] Create Footer component in src/components/footer/Footer.astro with org info and quick links
-- [ ] T012 [P] Create CTAButton component in src/components/cta/CTAButton.astro with variant props (primary, secondary, outline)
-- [ ] T013 [P] Configure Tailwind design tokens in tailwind.config.cjs: colors (primary, secondary), fonts (sans, display)
-- [ ] T014 [P] Create global styles in src/styles/global.css: base styles, typography, accessibility utilities
+- [X] T009 [P] Create BaseLayout component in src/layouts/BaseLayout.astro with HTML head, meta tags, semantic structure
+- [X] T010 [P] Create Navbar component in src/components/navigation/Navbar.astro with links to 7 pages
+- [X] T011 [P] Create Footer component in src/components/footer/Footer.astro with org info and quick links
+- [X] T012 [P] Create CTAButton component in src/components/cta/CTAButton.astro with variant props (primary, secondary, outline)
+- [X] T013 [P] Configure Tailwind design tokens in tailwind.config.cjs: colors (primary, secondary), fonts (sans, display)
+- [X] T014 [P] Create global styles in src/styles/global.css: base styles, typography, accessibility utilities
 
-**Completion Criteria**: All foundation components built, navigation and footer render correctly, responsive and accessible.
+**Completion Criteria**: All foundation components built, navigation and footer render correctly, responsive and accessible. ✅ **COMPLETE**
 
 ---
 
@@ -154,15 +154,15 @@ Phase 10 (Polish & Deployment)
 
 ### Tasks
 
-- [ ] T015 [US1] Create Content Collections schema in src/content/config.ts for pages
-- [ ] T016 [P] [US1] Create Hero component in src/components/hero/Hero.astro with headline, subheading, CTA props
-- [ ] T017 [P] [US1] Create ImpactMetrics component in src/components/stats/ImpactMetrics.astro displaying 4 stat cards
-- [ ] T018 [P] [US1] Create content file src/content/pages/home.md with page metadata and sections
-- [ ] T019 [P] [US1] Create config file src/content/config/impact-metrics.yaml with 4 metrics (community, artists, events, youth)
-- [ ] T020 [P] [US1] Implement Home page in src/pages/index.astro importing BaseLayout, Navbar, Hero, Impact, Footer
-- [ ] T021 [P] [US1] Add responsive breakpoints for mobile/tablet/desktop in Home page sections
+- [X] T015 [US1] Create Content Collections schema in src/content/config.ts for pages
+- [X] T016 [P] [US1] Create Hero component in src/components/hero/Hero.astro with headline, subheading, CTA props
+- [X] T017 [P] [US1] Create ImpactMetrics component in src/components/stats/ImpactMetrics.astro displaying 4 stat cards
+- [X] T018 [P] [US1] Create content file src/content/pages/home.md with page metadata and sections
+- [X] T019 [P] [US1] Create config file src/content/config/impact-metrics.yaml with 4 metrics (community, artists, events, youth)
+- [X] T020 [P] [US1] Implement Home page in src/pages/index.astro importing BaseLayout, Navbar, Hero, Impact, Footer
+- [X] T021 [P] [US1] Add responsive breakpoints for mobile/tablet/desktop in Home page sections
 
-**Completion Criteria**: Home page fully functional, all sections render, mobile-responsive, accessible, CTAs link correctly. **MVP COMPLETE**.
+**Completion Criteria**: Home page fully functional, all sections render, mobile-responsive, accessible, CTAs link correctly. ✅ **MVP COMPLETE**.
 
 ---
 
