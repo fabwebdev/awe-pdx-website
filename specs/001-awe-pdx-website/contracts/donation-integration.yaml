@@ -1,0 +1,255 @@
+openapi: 3.0.3
+info:
+  title: AWE_PDX Donation Integration API
+  description: |
+    API contract for donation processing on the AWE_PDX nonprofit website.
+    This describes the integration with Stripe for payment processing.
+
+    For v1, donations will use Stripe Checkout (embedded or redirect mode).
+    For v2+, this may include custom donation API endpoints for more control.
+  version: 1.0.0
+  contact:
+    name: Afro-World Entertainment PDX
+    email: info@awepdx.org
+
+servers:
+  - url: https://awepdx.org
+    description: Production
+
+paths:
+  /api/donations/create-checkout-session:
+    post:
+      summary: Create Stripe Checkout session
+      description: |
+        Creates a Stripe Checkout session for one-time or recurring donations.
+        Returns a session ID that the frontend uses to redirect to Stripe Checkout.
+      operationId: createCheckoutSession
+      tags:
+        - Donations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCheckoutSessionRequest'
+      responses:
+        '200':
+          description: Checkout session created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCheckoutSessionResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/donations/webhook:
+    post:
+      summary: Stripe webhook handler
+      description: |
+        Handles Stripe webhook events (payment success, payment failure, etc.).
+        Used to send confirmation emails and update donor records.
+      operationId: handleStripeWebhook
+      tags:
+        - Donations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Stripe webhook event payload
+      responses:
+        '200':
+          description: Webhook processed successfully
+        '400':
+          description: Invalid webhook signature or payload
+
+  /api/donations/receipt:
+    get:
+      summary: Get donation receipt
+      description: Retrieves a donation receipt for tax purposes (future v2+)
+      operationId: getDonationReceipt
+      tags:
+        - Donations
+      parameters:
+        - name: donationId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Receipt retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DonationReceipt'
+        '404':
+          description: Donation not found
+
+components:
+  schemas:
+    CreateCheckoutSessionRequest:
+      type: object
+      required:
+        - amount
+        - donorEmail
+        - donationType
+      properties:
+        amount:
+          type: integer
+          description: Donation amount in cents (USD)
+          minimum: 100
+          example: 5000
+          # $50.00 donation
+        donorName:
+          type: string
+          description: Donor's full name
+          minLength: 2
+          maxLength: 100
+          example: "Jane Doe"
+        donorEmail:
+          type: string
+          format: email
+          description: Donor's email for receipt
+          maxLength: 254
+          example: "jane.doe@example.com"
+        donationType:
+          type: string
+          enum:
+            - one-time
+            - monthly
+          description: One-time or recurring donation
+          example: "one-time"
+        fundDesignation:
+          type: string
+          enum:
+            - general
+            - youth-programs
+            - cultural-events
+            - artist-support
+            - community-access
+          description: Where the donation should be directed
+          default: general
+          example: "youth-programs"
+        coverProcessingFees:
+          type: boolean
+          description: Whether donor chooses to cover Stripe fees (2.2% + $0.30)
+          default: false
+        isAnonymous:
+          type: boolean
+          description: Whether donor wants to remain anonymous
+          default: false
+        mailingListOptIn:
+          type: boolean
+          description: Whether donor wants to join mailing list
+          default: false
+        successUrl:
+          type: string
+          format: uri
+          description: URL to redirect after successful payment
+          example: "https://awepdx.org/donate/thank-you"
+        cancelUrl:
+          type: string
+          format: uri
+          description: URL to redirect if payment cancelled
+          example: "https://awepdx.org/donate"
+
+    CreateCheckoutSessionResponse:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          description: Stripe Checkout session ID
+          example: "cs_test_a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
+        url:
+          type: string
+          format: uri
+          description: Stripe Checkout URL (for redirect mode)
+          example: "https://checkout.stripe.com/c/pay/cs_test_a1..."
+
+    DonationReceipt:
+      type: object
+      properties:
+        donationId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        donorName:
+          type: string
+          example: "Jane Doe"
+        donorEmail:
+          type: string
+          format: email
+          example: "jane.doe@example.com"
+        amount:
+          type: integer
+          description: Donation amount in cents
+          example: 5000
+        amountDisplay:
+          type: string
+          description: Formatted amount for display
+          example: "$50.00"
+        donationType:
+          type: string
+          enum:
+            - one-time
+            - monthly
+          example: "one-time"
+        fundDesignation:
+          type: string
+          example: "youth-programs"
+        transactionId:
+          type: string
+          description: Stripe payment intent ID
+          example: "pi_3AbCdEfGhIjKlMnO"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-11-22T10:30:00Z"
+        taxDeductible:
+          type: boolean
+          description: Whether donation is tax-deductible (501c3 status)
+          example: true
+        ein:
+          type: string
+          description: Organization's EIN for tax purposes
+          example: "12-3456789"
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "Validation failed"
+        details:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            amount: ["Amount must be at least $1.00"]
+            donorEmail: ["Invalid email format"]
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-11-22T10:30:00Z"
+
+tags:
+  - name: Donations
+    description: Donation and payment processing operations

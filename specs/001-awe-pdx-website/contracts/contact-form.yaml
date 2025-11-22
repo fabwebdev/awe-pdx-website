@@ -1,0 +1,192 @@
+openapi: 3.0.3
+info:
+  title: AWE_PDX Contact Form API
+  description: API contract for the contact form submission on the AWE_PDX nonprofit website
+  version: 1.0.0
+  contact:
+    name: Afro-World Entertainment PDX
+    email: info@awepdx.org
+
+servers:
+  - url: https://awepdx.org
+    description: Production
+
+paths:
+  /api/contact:
+    post:
+      summary: Submit contact form
+      description: |
+        Handles contact form submissions from the website. For v1, this will be
+        implemented using Netlify Forms (server-side form handling). For v2+,
+        this may be replaced with a custom API endpoint.
+      operationId: submitContactForm
+      tags:
+        - Contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactFormRequest'
+      responses:
+        '200':
+          description: Contact form submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactFormResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    ContactFormRequest:
+      type: object
+      required:
+        - name
+        - email
+        - inquiryType
+        - message
+      properties:
+        name:
+          type: string
+          description: Full name of the person contacting
+          minLength: 2
+          maxLength: 100
+          example: "Jane Doe"
+        email:
+          type: string
+          format: email
+          description: Email address for follow-up
+          maxLength: 254
+          example: "jane.doe@example.com"
+        phone:
+          type: string
+          description: Optional phone number
+          pattern: '^[\d\s\(\)\-\+]+$'
+          maxLength: 20
+          example: "(503) 555-1234"
+        inquiryType:
+          type: string
+          enum:
+            - sponsorship
+            - booking
+            - volunteer
+            - media
+            - general
+          description: Type of inquiry
+          example: "sponsorship"
+        organization:
+          type: string
+          description: Organization name (for sponsorship/partnership inquiries)
+          maxLength: 100
+          example: "Example Corp"
+        eventDetails:
+          type: object
+          description: Event booking details (for booking inquiries)
+          properties:
+            eventType:
+              type: string
+              maxLength: 100
+              example: "Corporate cultural celebration"
+            date:
+              type: string
+              format: date
+              example: "2025-06-15"
+            time:
+              type: string
+              pattern: '^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$'
+              example: "18:00"
+            location:
+              type: string
+              maxLength: 200
+              example: "Portland Convention Center"
+            audienceSize:
+              type: integer
+              minimum: 1
+              maximum: 100000
+              example: 500
+            servicesRequested:
+              type: array
+              items:
+                type: string
+                enum:
+                  - djs
+                  - bands
+                  - dancers
+                  - performers
+                  - sound
+                  - staging
+                  - lighting
+                  - decor
+                  - catering
+              example: ["djs", "sound", "lighting"]
+        message:
+          type: string
+          description: Message content
+          minLength: 10
+          maxLength: 2000
+          example: "We're interested in sponsoring your upcoming cultural festival..."
+        consentToContact:
+          type: boolean
+          description: User consent to be contacted
+          default: true
+        honeypot:
+          type: string
+          description: Honeypot field for spam prevention (should be empty)
+          maxLength: 0
+
+    ContactFormResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Thank you for contacting us! We'll respond within 24-48 hours."
+        submissionId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-11-22T10:30:00Z"
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "Validation failed"
+        details:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            email: ["Invalid email format"]
+            message: ["Message must be at least 10 characters"]
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-11-22T10:30:00Z"
+
+tags:
+  - name: Contact
+    description: Contact form operations
